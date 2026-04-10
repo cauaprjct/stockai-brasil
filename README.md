@@ -63,7 +63,7 @@ stockai-brasil/
 
 ```bash
 # 1. Clone o repositório
-git clone https://github.com/SEU_USUARIO/stockai-brasil.git
+git clone https://github.com/cauaprjct/stockai-brasil.git
 cd stockai-brasil
 
 # 2. Crie o ambiente virtual
@@ -131,4 +131,4 @@ Feito com ❤️ usando Python + Streamlit + IA | StockAI Brasil © 2026
 
 ---
 
-[![GitHub](https://img.shields.io/badge/GitHub-Reposit%C3%B3rio-black?style=for-the-badge&logo=github)](https://github.com/SEU_USUARIO/stockai-brasil)
+[![GitHub](https://img.shields.io/badge/GitHub-Reposit%C3%B3rio-black?style=for-the-badge&logo=github)](https://github.com/cauaprjct/stockai-brasil)
