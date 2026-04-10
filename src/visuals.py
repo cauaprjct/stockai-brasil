@@ -19,16 +19,18 @@ def plot_candlestick(df: pd.DataFrame, ticker: str) -> go.Figure:
     fig = go.Figure()
 
     # Candlestick
-    fig.add_trace(go.Candlestick(
-        x=df["Date"],
-        open=df["Open"],
-        high=df["High"],
-        low=df["Low"],
-        close=df["Close"],
-        name="Preço",
-        increasing_line_color="#00D4AA",
-        decreasing_line_color="#FF4B4B",
-    ))
+    fig.add_trace(
+        go.Candlestick(
+            x=df["Date"],
+            open=df["Open"],
+            high=df["High"],
+            low=df["Low"],
+            close=df["Close"],
+            name="Preço",
+            increasing_line_color="#00D4AA",
+            decreasing_line_color="#FF4B4B",
+        )
+    )
 
     fig.update_layout(
         title=f"{ticker} — Gráfico de Preço",
@@ -58,12 +60,14 @@ def plot_volume(df: pd.DataFrame) -> go.Figure:
     ]
 
     fig = go.Figure()
-    fig.add_trace(go.Bar(
-        x=df["Date"],
-        y=df["Volume"],
-        marker_color=colors,
-        name="Volume",
-    ))
+    fig.add_trace(
+        go.Bar(
+            x=df["Date"],
+            y=df["Volume"],
+            marker_color=colors,
+            name="Volume",
+        )
+    )
 
     fig.update_layout(
         title="Volume Negociado",
@@ -87,18 +91,30 @@ def plot_sma(df: pd.DataFrame) -> go.Figure:
     """
     fig = go.Figure()
 
-    fig.add_trace(go.Scatter(
-        x=df["Date"], y=df["Close"],
-        name="Close", line=dict(color="#FAFAFA", width=1.5),
-    ))
-    fig.add_trace(go.Scatter(
-        x=df["Date"], y=df["SMA20"],
-        name="SMA 20", line=dict(color="#00D4AA", width=1.5),
-    ))
-    fig.add_trace(go.Scatter(
-        x=df["Date"], y=df["SMA50"],
-        name="SMA 50", line=dict(color="#FF8C00", width=1.5),
-    ))
+    fig.add_trace(
+        go.Scatter(
+            x=df["Date"],
+            y=df["Close"],
+            name="Close",
+            line=dict(color="#FAFAFA", width=1.5),
+        )
+    )
+    fig.add_trace(
+        go.Scatter(
+            x=df["Date"],
+            y=df["SMA20"],
+            name="SMA 20",
+            line=dict(color="#00D4AA", width=1.5),
+        )
+    )
+    fig.add_trace(
+        go.Scatter(
+            x=df["Date"],
+            y=df["SMA50"],
+            name="SMA 50",
+            line=dict(color="#FF8C00", width=1.5),
+        )
+    )
 
     fig.update_layout(
         title="Médias Móveis Simples (SMA)",
@@ -123,22 +139,34 @@ def plot_rsi(df: pd.DataFrame) -> go.Figure:
     """
     fig = go.Figure()
 
-    fig.add_trace(go.Scatter(
-        x=df["Date"], y=df["RSI14"],
-        name="RSI 14", line=dict(color="#A78BFA", width=1.5),
-    ))
+    fig.add_trace(
+        go.Scatter(
+            x=df["Date"],
+            y=df["RSI14"],
+            name="RSI 14",
+            line=dict(color="#A78BFA", width=1.5),
+        )
+    )
 
     # Zona de sobrecompra (70-100)
     fig.add_hrect(
-        y0=70, y1=100, fillcolor="#FF4B4B", opacity=0.15,
-        line_width=0, annotation_text="Sobrecompra",
+        y0=70,
+        y1=100,
+        fillcolor="#FF4B4B",
+        opacity=0.15,
+        line_width=0,
+        annotation_text="Sobrecompra",
         annotation_position="top right",
     )
 
     # Zona de sobrevenda (0-30)
     fig.add_hrect(
-        y0=0, y1=30, fillcolor="#00D4AA", opacity=0.15,
-        line_width=0, annotation_text="Sobrevenda",
+        y0=0,
+        y1=30,
+        fillcolor="#00D4AA",
+        opacity=0.15,
+        line_width=0,
+        annotation_text="Sobrevenda",
         annotation_position="bottom right",
     )
 
@@ -171,26 +199,36 @@ def plot_macd(df: pd.DataFrame) -> go.Figure:
     fig = go.Figure()
 
     # Histograma
-    bar_colors = [
-        "#00D4AA" if v >= 0 else "#FF4B4B"
-        for v in df["MACD_Histogram"]
-    ]
-    fig.add_trace(go.Bar(
-        x=df["Date"], y=df["MACD_Histogram"],
-        name="Histogram", marker_color=bar_colors, opacity=0.5,
-    ))
+    bar_colors = ["#00D4AA" if v >= 0 else "#FF4B4B" for v in df["MACD_Histogram"]]
+    fig.add_trace(
+        go.Bar(
+            x=df["Date"],
+            y=df["MACD_Histogram"],
+            name="Histogram",
+            marker_color=bar_colors,
+            opacity=0.5,
+        )
+    )
 
     # MACD Line
-    fig.add_trace(go.Scatter(
-        x=df["Date"], y=df["MACD"],
-        name="MACD", line=dict(color="#3B82F6", width=1.5),
-    ))
+    fig.add_trace(
+        go.Scatter(
+            x=df["Date"],
+            y=df["MACD"],
+            name="MACD",
+            line=dict(color="#3B82F6", width=1.5),
+        )
+    )
 
     # Signal Line
-    fig.add_trace(go.Scatter(
-        x=df["Date"], y=df["MACD_Signal"],
-        name="Signal", line=dict(color="#F97316", width=1.5),
-    ))
+    fig.add_trace(
+        go.Scatter(
+            x=df["Date"],
+            y=df["MACD_Signal"],
+            name="Signal",
+            line=dict(color="#F97316", width=1.5),
+        )
+    )
 
     fig.update_layout(
         title="MACD — Moving Average Convergence Divergence",
@@ -216,39 +254,58 @@ def plot_bollinger_bands(df: pd.DataFrame) -> go.Figure:
     fig = go.Figure()
 
     # Banda superior
-    fig.add_trace(go.Scatter(
-        x=df["Date"], y=df["BB_Upper"],
-        name="Banda Superior", line=dict(color="#FF4B4B", width=1, dash="dash"),
-    ))
+    fig.add_trace(
+        go.Scatter(
+            x=df["Date"],
+            y=df["BB_Upper"],
+            name="Banda Superior",
+            line=dict(color="#FF4B4B", width=1, dash="dash"),
+        )
+    )
 
     # Banda inferior
-    fig.add_trace(go.Scatter(
-        x=df["Date"], y=df["BB_Lower"],
-        name="Banda Inferior", line=dict(color="#00D4AA", width=1, dash="dash"),
-        fill=None,
-    ))
+    fig.add_trace(
+        go.Scatter(
+            x=df["Date"],
+            y=df["BB_Lower"],
+            name="Banda Inferior",
+            line=dict(color="#00D4AA", width=1, dash="dash"),
+            fill=None,
+        )
+    )
 
     # Preencher área entre bandas
-    fig.add_trace(go.Scatter(
-        x=df["Date"], y=df["BB_Lower"],
-        name="Zona Bollinger",
-        fill="tonexty",
-        fillcolor="rgba(167, 139, 250, 0.1)",
-        line=dict(width=0),
-        showlegend=False,
-    ))
+    fig.add_trace(
+        go.Scatter(
+            x=df["Date"],
+            y=df["BB_Lower"],
+            name="Zona Bollinger",
+            fill="tonexty",
+            fillcolor="rgba(167, 139, 250, 0.1)",
+            line=dict(width=0),
+            showlegend=False,
+        )
+    )
 
     # Preço de fechamento
-    fig.add_trace(go.Scatter(
-        x=df["Date"], y=df["Close"],
-        name="Close", line=dict(color="#FAFAFA", width=1.5),
-    ))
+    fig.add_trace(
+        go.Scatter(
+            x=df["Date"],
+            y=df["Close"],
+            name="Close",
+            line=dict(color="#FAFAFA", width=1.5),
+        )
+    )
 
     # Banda central (SMA 20)
-    fig.add_trace(go.Scatter(
-        x=df["Date"], y=df["BB_Middle"],
-        name="SMA 20", line=dict(color="#FF8C00", width=1),
-    ))
+    fig.add_trace(
+        go.Scatter(
+            x=df["Date"],
+            y=df["BB_Middle"],
+            name="SMA 20",
+            line=dict(color="#FF8C00", width=1),
+        )
+    )
 
     fig.update_layout(
         title="Bandas de Bollinger",

@@ -18,10 +18,39 @@ from src.indicators import (
 def sample_prices():
     """Cria uma série de preços simulada para testes."""
     return pd.Series(
-        [100, 102, 101, 103, 105, 104, 106, 108, 107, 109,
-         111, 110, 112, 114, 113, 115, 117, 116, 118, 120,
-         119, 121, 123, 122, 124, 126, 125, 127, 129, 128],
-        name="Close"
+        [
+            100,
+            102,
+            101,
+            103,
+            105,
+            104,
+            106,
+            108,
+            107,
+            109,
+            111,
+            110,
+            112,
+            114,
+            113,
+            115,
+            117,
+            116,
+            118,
+            120,
+            119,
+            121,
+            123,
+            122,
+            124,
+            126,
+            125,
+            127,
+            129,
+            128,
+        ],
+        name="Close",
     )
 
 
@@ -83,8 +112,26 @@ class TestRSI:
     def test_rsi_tendencia_alta(self):
         """RSI em tendência de alta deve estar acima de 50."""
         # Preços subindo consistentemente
-        prices = pd.Series([100, 101, 102, 103, 104, 105, 106, 107, 108, 109,
-                            110, 111, 112, 113, 114, 115])
+        prices = pd.Series(
+            [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105,
+                106,
+                107,
+                108,
+                109,
+                110,
+                111,
+                112,
+                113,
+                114,
+                115,
+            ]
+        )
         rsi = calculate_rsi(prices, window=14)
         last_rsi = rsi.dropna().iloc[-1]
         assert last_rsi > 50
@@ -143,9 +190,15 @@ class TestAddAllIndicators:
         """Deve adicionar todas as colunas de indicadores."""
         df = add_all_indicators(sample_dataframe)
         colunas_esperadas = {
-            "SMA20", "SMA50", "RSI14",
-            "MACD", "MACD_Signal", "MACD_Histogram",
-            "BB_Upper", "BB_Middle", "BB_Lower"
+            "SMA20",
+            "SMA50",
+            "RSI14",
+            "MACD",
+            "MACD_Signal",
+            "MACD_Histogram",
+            "BB_Upper",
+            "BB_Middle",
+            "BB_Lower",
         }
         assert colunas_esperadas.issubset(df.columns)
 

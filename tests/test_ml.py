@@ -22,10 +22,12 @@ def df_tendencia_alta():
     np.random.seed(42)
     # Tendência de alta com ruído
     prices = 100 + np.arange(100) * 0.5 + np.random.randn(100) * 2
-    return pd.DataFrame({
-        "Date": dates,
-        "Close": prices,
-    })
+    return pd.DataFrame(
+        {
+            "Date": dates,
+            "Close": prices,
+        }
+    )
 
 
 @pytest.fixture

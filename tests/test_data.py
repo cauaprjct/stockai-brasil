@@ -1,7 +1,5 @@
 """Testes unitários para o módulo src/data.py."""
 
-import pytest
-
 from src.data import get_valid_tickers, download_data, get_ticker_info
 
 
@@ -65,8 +63,12 @@ class TestGetTickerInfo:
         """Dict deve conter chaves esperadas."""
         info = get_ticker_info("PETR4.SA")
         chaves_esperadas = {
-            "price", "change_percent", "volume",
-            "market_cap", "sector", "long_name"
+            "price",
+            "change_percent",
+            "volume",
+            "market_cap",
+            "sector",
+            "long_name",
         }
         assert chaves_esperadas.issubset(info.keys())
 

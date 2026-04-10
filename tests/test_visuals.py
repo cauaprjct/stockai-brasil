@@ -18,23 +18,25 @@ from src.visuals import (
 def df_completo():
     """DataFrame completo com todos os indicadores para testes."""
     dates = pd.date_range("2025-01-01", periods=60, freq="D")
-    df = pd.DataFrame({
-        "Date": dates,
-        "Open": [100 + i * 0.5 for i in range(60)],
-        "High": [102 + i * 0.5 for i in range(60)],
-        "Low": [99 + i * 0.5 for i in range(60)],
-        "Close": [101 + i * 0.5 for i in range(60)],
-        "Volume": [1000000 + i * 10000 for i in range(60)],
-        "SMA20": [100 + i * 0.45 for i in range(60)],
-        "SMA50": [99 + i * 0.4 for i in range(60)],
-        "RSI14": [50 + (i % 30) for i in range(60)],
-        "MACD": [i * 0.1 for i in range(60)],
-        "MACD_Signal": [i * 0.08 for i in range(60)],
-        "MACD_Histogram": [i * 0.02 for i in range(60)],
-        "BB_Upper": [105 + i * 0.5 for i in range(60)],
-        "BB_Middle": [101 + i * 0.5 for i in range(60)],
-        "BB_Lower": [97 + i * 0.5 for i in range(60)],
-    })
+    df = pd.DataFrame(
+        {
+            "Date": dates,
+            "Open": [100 + i * 0.5 for i in range(60)],
+            "High": [102 + i * 0.5 for i in range(60)],
+            "Low": [99 + i * 0.5 for i in range(60)],
+            "Close": [101 + i * 0.5 for i in range(60)],
+            "Volume": [1000000 + i * 10000 for i in range(60)],
+            "SMA20": [100 + i * 0.45 for i in range(60)],
+            "SMA50": [99 + i * 0.4 for i in range(60)],
+            "RSI14": [50 + (i % 30) for i in range(60)],
+            "MACD": [i * 0.1 for i in range(60)],
+            "MACD_Signal": [i * 0.08 for i in range(60)],
+            "MACD_Histogram": [i * 0.02 for i in range(60)],
+            "BB_Upper": [105 + i * 0.5 for i in range(60)],
+            "BB_Middle": [101 + i * 0.5 for i in range(60)],
+            "BB_Lower": [97 + i * 0.5 for i in range(60)],
+        }
+    )
     return df
 
 

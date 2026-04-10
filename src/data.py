@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime
 
 import pandas as pd
 import yfinance as yf
@@ -53,6 +52,10 @@ def download_data(ticker: str, period: str = "1y") -> pd.DataFrame | None:
         if df.empty:
             logger.warning(f"Nenhum dado retornado para {ticker} (período: {period})")
             return None
+
+        # yfinance pode retornar colunas MultiIndex — achatar para 1 nível
+        if isinstance(df.columns, pd.MultiIndex):
+            df.columns = df.columns.droplevel(1)
 
         # Garantir que o index é datetime
         if not isinstance(df.index, pd.DatetimeIndex):

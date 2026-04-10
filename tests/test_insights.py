@@ -17,34 +17,38 @@ from src.insights import (
 def df_bullish():
     """DataFrame com cenário bullish (alta)."""
     dates = pd.date_range("2025-01-01", periods=60, freq="B")
-    return pd.DataFrame({
-        "Date": dates,
-        "Close": [100 + i for i in range(60)],
-        "SMA20": [99 + i for i in range(60)],
-        "SMA50": [98 + i * 0.9 for i in range(60)],
-        "RSI14": [55.0] * 60,
-        "MACD": [0.5] * 60,
-        "MACD_Signal": [0.3] * 60,
-        "BB_Upper": [165.0] * 60,
-        "BB_Lower": [95.0] * 60,
-    })
+    return pd.DataFrame(
+        {
+            "Date": dates,
+            "Close": [100 + i for i in range(60)],
+            "SMA20": [99 + i for i in range(60)],
+            "SMA50": [98 + i * 0.9 for i in range(60)],
+            "RSI14": [55.0] * 60,
+            "MACD": [0.5] * 60,
+            "MACD_Signal": [0.3] * 60,
+            "BB_Upper": [165.0] * 60,
+            "BB_Lower": [95.0] * 60,
+        }
+    )
 
 
 @pytest.fixture
 def df_bearish():
     """DataFrame com cenário bearish (baixa)."""
     dates = pd.date_range("2025-01-01", periods=60, freq="B")
-    return pd.DataFrame({
-        "Date": dates,
-        "Close": [100 - i for i in range(60)],
-        "SMA20": [101 - i for i in range(60)],
-        "SMA50": [102 - i * 0.9 for i in range(60)],
-        "RSI14": [25.0] * 60,
-        "MACD": [-0.5] * 60,
-        "MACD_Signal": [-0.3] * 60,
-        "BB_Upper": [95.0] * 60,
-        "BB_Lower": [35.0] * 60,
-    })
+    return pd.DataFrame(
+        {
+            "Date": dates,
+            "Close": [100 - i for i in range(60)],
+            "SMA20": [101 - i for i in range(60)],
+            "SMA50": [102 - i * 0.9 for i in range(60)],
+            "RSI14": [25.0] * 60,
+            "MACD": [-0.5] * 60,
+            "MACD_Signal": [-0.3] * 60,
+            "BB_Upper": [95.0] * 60,
+            "BB_Lower": [35.0] * 60,
+        }
+    )
 
 
 class TestAnalyzeTrend:
@@ -115,31 +119,37 @@ class TestAnalyzeBollinger:
 
     def test_preco_na_banda_superior(self):
         """Preço >= banda superior deve indicar sobrecompra."""
-        df = pd.DataFrame({
-            "Close": [110.0],
-            "BB_Upper": [110.0],
-            "BB_Lower": [90.0],
-        })
+        df = pd.DataFrame(
+            {
+                "Close": [110.0],
+                "BB_Upper": [110.0],
+                "BB_Lower": [90.0],
+            }
+        )
         result = analyze_bollinger(df)
         assert "banda superior" in result.lower()
 
     def test_preco_na_banda_inferior(self):
         """Preço <= banda inferior deve indicar sobrevenda."""
-        df = pd.DataFrame({
-            "Close": [85.0],
-            "BB_Upper": [110.0],
-            "BB_Lower": [90.0],
-        })
+        df = pd.DataFrame(
+            {
+                "Close": [85.0],
+                "BB_Upper": [110.0],
+                "BB_Lower": [90.0],
+            }
+        )
         result = analyze_bollinger(df)
         assert "banda inferior" in result.lower()
 
     def test_preco_dentro_bandas(self):
         """Preço dentro das bandas deve indicar normal."""
-        df = pd.DataFrame({
-            "Close": [100.0],
-            "BB_Upper": [110.0],
-            "BB_Lower": [90.0],
-        })
+        df = pd.DataFrame(
+            {
+                "Close": [100.0],
+                "BB_Upper": [110.0],
+                "BB_Lower": [90.0],
+            }
+        )
         result = analyze_bollinger(df)
         assert "Normal" in result
 
@@ -151,8 +161,14 @@ class TestGenerateFullReport:
         """Deve retornar dict com todas as chaves esperadas."""
         report = generate_full_report(df_bullish)
         chaves_esperadas = {
-            "tendencia", "momentum", "rsi", "macd",
-            "bollinger", "rsi_value", "macd_value", "signal_value",
+            "tendencia",
+            "momentum",
+            "rsi",
+            "macd",
+            "bollinger",
+            "rsi_value",
+            "macd_value",
+            "signal_value",
         }
         assert chaves_esperadas.issubset(report.keys())
 

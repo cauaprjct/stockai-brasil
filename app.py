@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import streamlit as st
-import pandas as pd
 
 from src.data import download_data, get_ticker_info, get_valid_tickers
 from src.indicators import add_all_indicators
@@ -59,7 +58,9 @@ with st.spinner(f"Baixando dados de {ticker}..."):
     df = download_data(ticker, period=periodo)
 
 if df is None or df.empty:
-    st.error(f"Não foi possível baixar os dados para **{ticker}**. Tente outro ativo ou período.")
+    st.error(
+        f"Não foi possível baixar os dados para **{ticker}**. Tente outro ativo ou período."
+    )
     st.stop()
 
 # ──────────────────────────────────────────────
@@ -158,13 +159,9 @@ if len(df) > 30:
     st.success(
         f"Previsão para daqui a 30 dias: **R$ {pred_df['Previsão'].iloc[-1]:.2f}**"
     )
-    st.caption(
-        "⚠️ Isso é uma demonstração educacional. Mercado é imprevisível!"
-    )
+    st.caption("⚠️ Isso é uma demonstração educacional. Mercado é imprevisível!")
 else:
-    st.warning(
-        "Dados insuficientes para previsão (mínimo de 30 dias necessários)."
-    )
+    st.warning("Dados insuficientes para previsão (mínimo de 30 dias necessários).")
 
 # ──────────────────────────────────────────────
 # Seção 4 — Insights da IA

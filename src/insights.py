@@ -31,6 +31,10 @@ def analyze_momentum(df: pd.DataFrame) -> str:
     preco_atual = df["Close"].iloc[-1]
     sma20 = df["SMA20"].iloc[-1]
 
+    # Garantir que são valores escalares
+    preco_atual = float(preco_atual)
+    sma20 = float(sma20)
+
     if preco_atual > sma20:
         diff_pct = ((preco_atual - sma20) / sma20) * 100
         return (

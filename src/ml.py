@@ -34,9 +34,7 @@ def prepare_ml_data(df: pd.DataFrame) -> tuple[np.ndarray, np.ndarray, pd.DataFr
     return X, y, df
 
 
-def train_linear_regression(
-    X: np.ndarray, y: np.ndarray
-) -> LinearRegression:
+def train_linear_regression(X: np.ndarray, y: np.ndarray) -> LinearRegression:
     """Treina um modelo de Regressão Linear.
 
     Args:
@@ -76,10 +74,12 @@ def predict_future_days(
         freq="B",  # Business days
     )
 
-    pred_df = pd.DataFrame({
-        "Data": future_dates,
-        "Previsão": predictions,
-    })
+    pred_df = pd.DataFrame(
+        {
+            "Data": list(future_dates),
+            "Previsão": list(predictions),
+        }
+    )
 
     return pred_df
 
@@ -100,9 +100,7 @@ def calculate_model_accuracy(
     return model.score(X, y)
 
 
-def plot_prediction(
-    df: pd.DataFrame, pred_df: pd.DataFrame
-) -> go.Figure:
+def plot_prediction(df: pd.DataFrame, pred_df: pd.DataFrame) -> go.Figure:
     """Cria um gráfico de previsão com histórico + previsão futura.
 
     Args:
@@ -115,34 +113,45 @@ def plot_prediction(
     fig = go.Figure()
 
     # Histórico
-    fig.add_trace(go.Scatter(
-        x=df["Date"], y=df["Close"],
-        name="Histórico",
-        line=dict(color="#FAFAFA", width=2),
-    ))
+    fig.add_trace(
+        go.Scatter(
+            x=df["Date"],
+            y=df["Close"],
+            name="Histórico",
+            line=dict(color="#FAFAFA", width=2),
+        )
+    )
 
     # Linha vertical de separação
     last_date = df["Date"].iloc[-1]
     fig.add_shape(
         type="line",
-        x0=last_date, y0=0,
-        x1=last_date, y1=1,
+        x0=last_date,
+        y0=0,
+        x1=last_date,
+        y1=1,
         yref="paper",
         line=dict(color="#888", width=1, dash="dot"),
     )
     fig.add_annotation(
-        x=last_date, y=1, yref="paper",
-        text="Hoje", showarrow=False,
+        x=last_date,
+        y=1,
+        yref="paper",
+        text="Hoje",
+        showarrow=False,
         font=dict(size=10, color="#888"),
         yanchor="bottom",
     )
 
     # Previsão
-    fig.add_trace(go.Scatter(
-        x=pred_df["Data"], y=pred_df["Previsão"],
-        name="Previsão IA",
-        line=dict(color="#00D4AA", width=2, dash="dash"),
-    ))
+    fig.add_trace(
+        go.Scatter(
+            x=pred_df["Data"],
+            y=pred_df["Previsão"],
+            name="Previsão IA",
+            line=dict(color="#00D4AA", width=2, dash="dash"),
+        )
+    )
 
     fig.update_layout(
         title="Previsão com Regressão Linear (próximos 30 dias)",
