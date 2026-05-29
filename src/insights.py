@@ -12,9 +12,15 @@ def analyze_trend(df: pd.DataFrame) -> str:
         df: DataFrame com colunas SMA20 e SMA50.
 
     Returns:
-        str: "🟢 Alta" se SMA20 > SMA50, "🔴 Baixa" caso contrário.
+        str: "🟢 Alta" se SMA20 > SMA50, "🔴 Baixa" se SMA20 < SMA50,
+            ou "⚪ Indefinida" se não houver dados suficientes.
     """
-    if df["SMA20"].iloc[-1] > df["SMA50"].iloc[-1]:
+    sma20 = df["SMA20"].iloc[-1]
+    sma50 = df["SMA50"].iloc[-1]
+
+    if pd.isna(sma20) or pd.isna(sma50):
+        return "⚪ Indefinida"
+    if sma20 > sma50:
         return "🟢 Alta"
     return "🔴 Baixa"
 
@@ -30,6 +36,9 @@ def analyze_momentum(df: pd.DataFrame) -> str:
     """
     preco_atual = df["Close"].iloc[-1]
     sma20 = df["SMA20"].iloc[-1]
+
+    if pd.isna(preco_atual) or pd.isna(sma20) or sma20 == 0:
+        return "⚪ Momentum indefinido (dados insuficientes)"
 
     # Garantir que são valores escalares
     preco_atual = float(preco_atual)
@@ -58,6 +67,8 @@ def analyze_rsi(rsi_value: float) -> str:
     Returns:
         str: Insight sobre condição do RSI.
     """
+    if pd.isna(rsi_value):
+        return "⚪ RSI indisponível (dados insuficientes)"
     if rsi_value > 70:
         return f"🔴 RSI em **{rsi_value:.1f}** → Sobrecompra (possível correção)"
     elif rsi_value < 30:
@@ -75,6 +86,8 @@ def analyze_macd_signal(macd: float, signal: float) -> str:
     Returns:
         str: Insight sobre sinal MACD.
     """
+    if pd.isna(macd) or pd.isna(signal):
+        return "⚪ MACD indisponível (dados insuficientes)"
     if macd > signal:
         return f"🟢 MACD ({macd:.2f}) > Signal ({signal:.2f}) → Sinal de **compra**"
     return f"🔴 MACD ({macd:.2f}) < Signal ({signal:.2f}) → Sinal de **venda**"
@@ -93,6 +106,8 @@ def analyze_bollinger(df: pd.DataFrame) -> str:
     upper = df["BB_Upper"].iloc[-1]
     lower = df["BB_Lower"].iloc[-1]
 
+    if pd.isna(close) or pd.isna(upper) or pd.isna(lower):
+        return "⚪ Bandas de Bollinger indisponíveis (dados insuficientes)"
     if close >= upper:
         return "🔴 Preço tocou a **banda superior** → possível sobrecompra"
     elif close <= lower:

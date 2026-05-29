@@ -183,3 +183,34 @@ class TestGenerateFullReport:
         """Relatório deve conter tendência de alta para df bullish."""
         report = generate_full_report(df_bullish)
         assert "🟢" in report["tendencia"]
+
+
+class TestInsightsNaNSafe:
+    """Garante que os insights lidam com NaN (períodos curtos)."""
+
+    def test_trend_indefinida_com_nan(self):
+        """SMA50 NaN deve resultar em tendência indefinida, não 'Baixa'."""
+        df = pd.DataFrame(
+            {
+                "SMA20": [float("nan")],
+                "SMA50": [float("nan")],
+            }
+        )
+        result = analyze_trend(df)
+        assert "Indefinida" in result
+
+    def test_rsi_nan(self):
+        """RSI NaN deve retornar mensagem de indisponível."""
+        result = analyze_rsi(float("nan"))
+        assert "indisponível" in result.lower()
+
+    def test_macd_nan(self):
+        """MACD NaN deve retornar mensagem de indisponível."""
+        result = analyze_macd_signal(float("nan"), float("nan"))
+        assert "indisponível" in result.lower()
+
+    def test_momentum_nan(self):
+        """Momentum com SMA20 NaN deve retornar indefinido."""
+        df = pd.DataFrame({"Close": [100.0], "SMA20": [float("nan")]})
+        result = analyze_momentum(df)
+        assert "indefinido" in result.lower()

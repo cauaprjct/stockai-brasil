@@ -86,16 +86,17 @@ O dashboard abrirá automaticamente no seu navegador em `http://localhost:8501`.
 
 ## 📸 Screenshots
 
-*(Adicione screenshots aqui após rodar o app)*
-
 ### Dashboard Principal
-![Dashboard](screenshots/dashboard.png)
+![Dashboard](screenshots/dashboard-principal.png)
+
+### Gráfico Candlestick
+![Candlestick](screenshots/grafico-candlestick.png)
 
 ### Indicadores Técnicos
-![Indicadores](screenshots/indicadores.png)
+![Indicadores](screenshots/indicadores-tecnicos.png)
 
 ### Previsão IA
-![Previsão](screenshots/previsao.png)
+![Previsão](screenshots/previsao-ia.png)
 
 ## 🧪 Testes
 
