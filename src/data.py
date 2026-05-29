@@ -24,6 +24,9 @@ VALID_TICKERS: list[str] = [
 ]
 
 
+OHLC_COLUMNS: list[str] = ["Open", "High", "Low", "Close"]
+
+
 def get_valid_tickers() -> list[str]:
     """Retorna a lista pré-definida de tickers brasileiros populares.
 
@@ -31,6 +34,42 @@ def get_valid_tickers() -> list[str]:
         list[str]: Lista de tickers no formato yfinance (com sufixo .SA).
     """
     return VALID_TICKERS
+
+
+def _clean_ohlcv(df: pd.DataFrame) -> pd.DataFrame:
+    """Remove linhas inválidas ou incompletas do DataFrame de cotações.
+
+    Quando o pregão está aberto, o yfinance retorna uma "barra ao vivo" para
+    o dia corrente com Open/High/Low/Volume zerados (apenas Close válido).
+    Essa barra quebra o candlestick e distorce os indicadores técnicos.
+
+    Esta função:
+        - Converte as colunas OHLCV para numérico.
+        - Remove linhas com NaN em qualquer coluna OHLC.
+        - Remove linhas com preços <= 0 (sentinela de barra incompleta).
+
+    Args:
+        df: DataFrame com colunas Open, High, Low, Close (e idealmente Volume).
+
+    Returns:
+        pd.DataFrame: DataFrame somente com barras completas e válidas.
+    """
+    present_ohlc = [col for col in OHLC_COLUMNS if col in df.columns]
+    if not present_ohlc:
+        return df
+
+    numeric_cols = present_ohlc + (["Volume"] if "Volume" in df.columns else [])
+    for col in numeric_cols:
+        df[col] = pd.to_numeric(df[col], errors="coerce")
+
+    # Remover barras sem todos os preços OHLC.
+    df = df.dropna(subset=present_ohlc)
+
+    # Remover barras com preços inválidos (<= 0), típicas de pregão aberto.
+    valid_mask = (df[present_ohlc] > 0).all(axis=1)
+    df = df[valid_mask]
+
+    return df.reset_index(drop=True)
 
 
 @st.cache_data(ttl=3600)
@@ -66,6 +105,15 @@ def download_data(ticker: str, period: str = "1y") -> pd.DataFrame | None:
 
         # Garantir que Date é datetime
         df["Date"] = pd.to_datetime(df["Date"])
+
+        # Remover barras incompletas (ex.: pregão aberto com OHLC zerado)
+        df = _clean_ohlcv(df)
+
+        if df.empty:
+            logger.warning(
+                f"Dados de {ticker} ficaram vazios após limpeza (período: {period})"
+            )
+            return None
 
         return df
 

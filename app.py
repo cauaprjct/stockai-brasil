@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pandas as pd
 import streamlit as st
 
 from src.data import download_data, get_ticker_info, get_valid_tickers
@@ -74,13 +75,14 @@ with col1:
     preco = info.get("price")
     st.metric(
         label="Preço atual",
-        value=f"R$ {preco:.2f}" if preco else "N/A",
+        value=f"R$ {preco:.2f}" if preco is not None else "N/A",
     )
 with col2:
-    change = info.get("change_percent", 0.0)
+    change = info.get("change_percent")
     st.metric(
         label="Variação",
-        value=f"{change:.2f}%" if change else "N/A",
+        value=f"{change:.2f}%" if change is not None else "N/A",
+        delta=f"{change:.2f}%" if change is not None else None,
     )
 with col3:
     vol = info.get("volume")
@@ -91,7 +93,7 @@ with col3:
 with col4:
     st.metric(
         label="Setor",
-        value=info.get("sector", "N/A"),
+        value=info.get("sector") or "N/A",
     )
 
 st.caption(f"**{info.get('long_name', ticker)}**")
@@ -101,14 +103,26 @@ st.caption(f"**{info.get('long_name', ticker)}**")
 # ──────────────────────────────────────────────
 df = add_all_indicators(df)
 
+
+def _fmt_price(value: float) -> str:
+    """Formata um preço em reais, tratando valores ausentes (NaN)."""
+    return f"R$ {value:.2f}" if pd.notna(value) else "N/A"
+
+
 # Métricas de indicadores
+sma20_val = df["SMA20"].iloc[-1]
+sma50_val = df["SMA50"].iloc[-1]
+
 col_a, col_b, col_c = st.columns(3)
 with col_a:
-    st.metric("SMA 20", f"R$ {df['SMA20'].iloc[-1]:.2f}")
+    st.metric("SMA 20", _fmt_price(sma20_val))
 with col_b:
-    st.metric("SMA 50", f"R$ {df['SMA50'].iloc[-1]:.2f}")
+    st.metric("SMA 50", _fmt_price(sma50_val))
 with col_c:
-    tendencia = "🟢 Alta" if df["SMA20"].iloc[-1] > df["SMA50"].iloc[-1] else "🔴 Baixa"
+    if pd.notna(sma20_val) and pd.notna(sma50_val):
+        tendencia = "🟢 Alta" if sma20_val > sma50_val else "🔴 Baixa"
+    else:
+        tendencia = "⚪ N/A"
     st.metric("Tendência", tendencia)
 
 # ──────────────────────────────────────────────
@@ -179,13 +193,19 @@ st.markdown(f"**Bollinger:** {report['bollinger']}")
 
 # Recomendação consolidada
 bullish_signals = 0
-if df["SMA20"].iloc[-1] > df["SMA50"].iloc[-1]:
+close_val = df["Close"].iloc[-1]
+
+if pd.notna(sma20_val) and pd.notna(sma50_val) and sma20_val > sma50_val:
     bullish_signals += 1
-if df["Close"].iloc[-1] > df["SMA20"].iloc[-1]:
+if pd.notna(close_val) and pd.notna(sma20_val) and close_val > sma20_val:
     bullish_signals += 1
-if 30 <= report["rsi_value"] <= 70:
+if pd.notna(report["rsi_value"]) and 30 <= report["rsi_value"] <= 70:
     bullish_signals += 1
-if report["macd_value"] > report["signal_value"]:
+if (
+    pd.notna(report["macd_value"])
+    and pd.notna(report["signal_value"])
+    and report["macd_value"] > report["signal_value"]
+):
     bullish_signals += 1
 
 st.markdown("---")

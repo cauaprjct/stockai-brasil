@@ -1,6 +1,13 @@
 """Testes unitários para o módulo src/data.py."""
 
-from src.data import get_valid_tickers, download_data, get_ticker_info
+import pandas as pd
+
+from src.data import (
+    get_valid_tickers,
+    download_data,
+    get_ticker_info,
+    _clean_ohlcv,
+)
 
 
 class TestGetValidTickers:
@@ -78,3 +85,68 @@ class TestGetTickerInfo:
         assert isinstance(info, dict)
         # Deve retornar dict, mas com valores None ou padrão
         assert info.get("long_name") is not None or info.get("price") is None
+
+
+class TestCleanOhlcv:
+    """Testes para _clean_ohlcv() (não dependem de rede)."""
+
+    def test_remove_barra_com_ohlc_zerado(self):
+        """Barra de pregão aberto (OHLC zerado) deve ser removida."""
+        df = pd.DataFrame(
+            {
+                "Date": pd.date_range("2025-01-01", periods=3, freq="D"),
+                "Open": [10.0, 11.0, 0.0],
+                "High": [10.5, 11.5, 0.0],
+                "Low": [9.5, 10.5, 0.0],
+                "Close": [10.2, 11.2, 11.3],
+                "Volume": [1000, 2000, 0],
+            }
+        )
+        cleaned = _clean_ohlcv(df)
+        assert len(cleaned) == 2
+        assert (cleaned[["Open", "High", "Low", "Close"]] > 0).all().all()
+
+    def test_remove_linhas_com_nan(self):
+        """Barras com NaN em colunas OHLC devem ser removidas."""
+        df = pd.DataFrame(
+            {
+                "Date": pd.date_range("2025-01-01", periods=3, freq="D"),
+                "Open": [10.0, None, 12.0],
+                "High": [10.5, 11.5, 12.5],
+                "Low": [9.5, 10.5, 11.5],
+                "Close": [10.2, 11.2, 12.2],
+                "Volume": [1000, 2000, 3000],
+            }
+        )
+        cleaned = _clean_ohlcv(df)
+        assert len(cleaned) == 2
+
+    def test_index_resetado(self):
+        """O DataFrame limpo deve ter o index resetado (0..n-1)."""
+        df = pd.DataFrame(
+            {
+                "Date": pd.date_range("2025-01-01", periods=3, freq="D"),
+                "Open": [10.0, 11.0, 0.0],
+                "High": [10.5, 11.5, 0.0],
+                "Low": [9.5, 10.5, 0.0],
+                "Close": [10.2, 11.2, 11.3],
+                "Volume": [1000, 2000, 0],
+            }
+        )
+        cleaned = _clean_ohlcv(df)
+        assert list(cleaned.index) == list(range(len(cleaned)))
+
+    def test_dados_validos_preservados(self):
+        """Barras totalmente válidas não devem ser removidas."""
+        df = pd.DataFrame(
+            {
+                "Date": pd.date_range("2025-01-01", periods=3, freq="D"),
+                "Open": [10.0, 11.0, 12.0],
+                "High": [10.5, 11.5, 12.5],
+                "Low": [9.5, 10.5, 11.5],
+                "Close": [10.2, 11.2, 12.2],
+                "Volume": [1000, 2000, 3000],
+            }
+        )
+        cleaned = _clean_ohlcv(df)
+        assert len(cleaned) == 3
